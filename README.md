@@ -1,28 +1,31 @@
 # Minecraft-CCTweaked
-code pour l'odinateur de CC Tweaked
+Code for the CC:Tweaked computer.
 
-## Matieres premieres AE2
+## AE2 Raw Materials
 
-`matieres.lua` affiche les quantites des 18 matieres demandees dans un
-reseau Applied Energistics 2. Il faut CC:Tweaked et Advanced Peripherals,
-avec un ME Bridge relie a l'ordinateur et a un reseau ME alimente.
+`matieres.lua` displays the quantities of 18 materials in an Applied
+Energistics 2 network. It requires CC:Tweaked and Advanced Peripherals, with
+an ME Bridge connected to the computer and an active ME network.
 
-Copiez `matieres.lua` sur l'ordinateur, puis lancez `matieres`. L'affichage
-est actualise toutes les 5 secondes ; utilisez les fleches haut et bas si
-l'ecran est trop petit, et Ctrl+T pour quitter. Les grands nombres sont
-abreges, avec la quantite exacte entre parentheses. Une erreur de connexion
-ou de lecture est affichee a la place des quantites et la lecture est retentee.
+Copy `matieres.lua` to the computer and run `matieres`. If a monitor is
+connected, the program displays the list on it; otherwise, it uses the
+computer terminal. The display refreshes every 5 seconds. Use the up and down
+arrow keys to scroll, or tap the top or bottom half of the monitor. Press
+Ctrl+T to exit. Large numbers are abbreviated, with the exact quantity in
+parentheses. Connection or read errors are displayed in place of the
+quantities, and the program retries automatically.
 
-Le programme compte les objets `raw_iron`, `raw_copper`, `raw_gold` et
-`raw_<metal>` pour les metaux des mods, quel que soit leur namespace, ainsi
-que les objets vanilla charbon, redstone, lapis, emeraude, diamant et quartz.
-Les lingots, blocs de minerai et blocs de matiere brute ne sont pas comptes.
-Les objets de meme nom provenant de plusieurs mods sont additionnes.
-Si votre modpack utilise d'autres identifiants (par exemple pour l'antimoine
-ou le titane), modifiez la liste `materials` au debut du fichier : indiquez
-soit le nom apres les deux-points pour accepter tous les mods, soit un
-identifiant complet comme `modid:nom_objet` pour limiter le comptage a un mod.
-Plusieurs identifiants peuvent etre indiques pour une meme matiere.
+The program counts `raw_iron`, `raw_copper`, `raw_gold`, and `raw_<metal>` for
+modded metals, regardless of namespace, as well as the vanilla items coal,
+redstone, lapis lazuli, emerald, diamond, and quartz. Ingots, ore blocks, and
+blocks of raw material are not counted. Items with the same name from
+different mods are added together.
 
-Compatible avec l'API historique `meBridge.listItems()` et l'API recente
-`me_bridge.getItems({})` d'Advanced Peripherals.
+If your modpack uses different item IDs (for example, for antimony or
+titanium), edit the `materials` list near the top of the file. Use either the
+name after the colon to match all mods, or a full ID such as
+`modid:item_name` to match only one mod. Multiple IDs can be listed for one
+material.
+
+Compatible with both the legacy Advanced Peripherals API
+`meBridge.listItems()` and the newer `me_bridge.getItems({})` API.

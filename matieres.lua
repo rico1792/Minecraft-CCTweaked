@@ -1,37 +1,43 @@
 local refreshSeconds = 5
 
+local monitor, monitorSide = peripheral.find("monitor")
+if monitor then
+    monitor.setTextScale(0.5)
+    term.redirect(monitor)
+end
+
 -- A name without a namespace matches that item name from any mod.
 local materials = {
-    { "Fer brut",       { "raw_iron" } },
-    { "Cuivre brut",    { "raw_copper" } },
-    { "Or brut",        { "raw_gold" } },
-    { "Charbon",        { "minecraft:coal" } },
-    { "Redstone",       { "minecraft:redstone" } },
-    { "Lapis-lazuli",   { "minecraft:lapis_lazuli" } },
-    { "Emeraude",       { "minecraft:emerald" } },
-    { "Diamant",        { "minecraft:diamond" } },
-    { "Quartz",         { "minecraft:quartz" } },
-    { "Etain brut",     { "raw_tin" } },
-    { "Plomb brut",     { "raw_lead" } },
-    { "Antimoine brut", { "raw_antimony" } },
-    { "Nickel brut",    { "raw_nickel" } },
-    { "Platine brut",   { "raw_platinum" } },
-    { "Iridium brut",   { "raw_iridium" } },
-    { "Titane brut",    { "raw_titanium" } },
-    { "Tungstene brut", { "raw_tungsten" } },
-    { "Uranium brut",   { "raw_uranium" } },
+    { "Raw Iron", { "raw_iron" } },
+    { "Raw Copper", { "raw_copper" } },
+    { "Raw Gold", { "raw_gold" } },
+    { "Coal", { "minecraft:coal" } },
+    { "Redstone", { "minecraft:redstone" } },
+    { "Lapis Lazuli", { "minecraft:lapis_lazuli" } },
+    { "Emerald", { "minecraft:emerald" } },
+    { "Diamond", { "minecraft:diamond" } },
+    { "Quartz", { "minecraft:quartz" } },
+    { "Raw Tin", { "raw_tin" } },
+    { "Raw Lead", { "raw_lead" } },
+    { "Raw Antimony", { "raw_antimony" } },
+    { "Raw Nickel", { "raw_nickel" } },
+    { "Raw Platinum", { "raw_platinum" } },
+    { "Raw Iridium", { "raw_iridium" } },
+    { "Raw Titanium", { "raw_titanium" } },
+    { "Raw Tungsten", { "raw_tungsten" } },
+    { "Raw Uranium", { "raw_uranium" } },
 }
 
 local function readMaterials()
     local bridge = peripheral.find("meBridge") or peripheral.find("me_bridge")
     if not bridge then
-        return nil, "ME Bridge introuvable"
+        return nil, "ME Bridge not found"
     end
 
     if bridge.isOnline then
         local ok, online = pcall(bridge.isOnline)
         if not ok or not online then
-            return nil, "Reseau ME hors ligne"
+            return nil, "ME network is offline"
         end
     end
 
@@ -41,10 +47,10 @@ local function readMaterials()
     elseif bridge.getItems then
         ok, items, err = pcall(bridge.getItems, {})
     else
-        return nil, "API ME Bridge non prise en charge"
+        return nil, "Unsupported ME Bridge API"
     end
     if not ok or type(items) ~= "table" then
-        return nil, "Lecture impossible: " .. tostring(err or items)
+        return nil, "Unable to read items: " .. tostring(err or items)
     end
 
     local totals = {}
@@ -87,7 +93,7 @@ local function draw()
     local width, height = term.getSize()
     term.clear()
     term.setCursorPos(1, 1)
-    term.write(("AE2 - Matieres (fleches haut/bas)"):sub(1, width))
+    term.write(("AE2 Raw Materials"):sub(1, width))
     if errorMessage then
         if height > 1 then
             term.setCursorPos(1, 2)
@@ -108,13 +114,18 @@ end
 draw()
 local timer = os.startTimer(refreshSeconds)
 while true do
-    local event, value = os.pullEvent()
+    local event, value, x, y = os.pullEvent()
     if event == "timer" and value == timer then
         totals, errorMessage = readMaterials()
         draw()
         timer = os.startTimer(refreshSeconds)
     elseif event == "key" and (value == keys.up or value == keys.down) then
         offset = offset + (value == keys.up and -1 or 1)
+        draw()
+    elseif event == "monitor_touch" and value == monitorSide then
+        local _, height = term.getSize()
+        local step = math.max(1, math.floor((height - 1) / 2))
+        offset = offset + (y <= height / 2 and -step or step)
         draw()
     elseif event == "term_resize" then
         draw()
