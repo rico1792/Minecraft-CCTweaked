@@ -9,10 +9,12 @@ an ME Bridge connected to the computer and an active ME network.
 
 Copy `matieres.lua` to the computer and run `matieres`. If a monitor is
 connected, the program displays the list on it; otherwise, it uses the
-computer terminal. The display refreshes every 5 seconds. Use the up and down
-arrow keys to scroll, or tap the top or bottom half of the monitor. Press
-Ctrl+T to exit. Large numbers are abbreviated, with the exact quantity in
-parentheses. Connection or read errors are displayed in place of the
+computer terminal. The monitor text is enlarged for readability, and the
+display refreshes every 5 seconds. Use the up and down arrow keys to scroll,
+or tap the top or bottom half of the monitor to move by a page. The footer
+shows the current range and available controls. Press Ctrl+T to exit. Large
+numbers are abbreviated, with the exact quantity in parentheses and comma
+separators. Connection or read errors are displayed in place of the
 quantities, and the program retries automatically.
 
 The program counts `raw_iron`, `raw_copper`, `raw_gold`, and `raw_<metal>` for

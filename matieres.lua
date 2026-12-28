@@ -2,7 +2,7 @@ local refreshSeconds = 5
 
 local monitor, monitorSide = peripheral.find("monitor")
 if monitor then
-    monitor.setTextScale(0.5)
+    monitor.setTextScale(1.5)
     term.redirect(monitor)
 end
 
@@ -72,6 +72,12 @@ local function readMaterials()
 end
 
 local function formatAmount(amount)
+    local exact = string.format("%.0f", amount)
+    exact = exact:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+    if exact:sub(1, 1) == "," then
+        exact = exact:sub(2)
+    end
+
     local suffix, divisor
     if amount >= 1000000000 then
         suffix, divisor = "G", 1000000000
@@ -80,34 +86,99 @@ local function formatAmount(amount)
     elseif amount >= 1000 then
         suffix, divisor = "k", 1000
     else
-        return tostring(amount)
+        return exact
     end
     local short = string.format("%.2f", amount / divisor):gsub("0+$", ""):gsub("%.$", "")
-    return short .. suffix .. " (" .. tostring(amount) .. ")"
+    return short .. suffix .. " (" .. exact .. ")"
 end
 
 local offset = 0
 local totals, errorMessage = readMaterials()
+local useColors = term.isColor()
+
+local function setColors(textColor, backgroundColor)
+    if useColors then
+        term.setTextColor(textColor)
+        term.setBackgroundColor(backgroundColor or colors.black)
+    end
+end
+
+local function writeLine(row, text, textColor, backgroundColor)
+    local width = term.getSize()
+    setColors(textColor, backgroundColor)
+    term.setCursorPos(1, row)
+    term.write(text:sub(1, width))
+    setColors(colors.white)
+end
+
+local function writeCentered(row, text, textColor)
+    local width = term.getSize()
+    local clipped = text:sub(1, width)
+    local padding = math.max(0, math.floor((width - #clipped) / 2))
+    writeLine(row, string.rep(" ", padding) .. clipped, textColor)
+end
 
 local function draw()
     local width, height = term.getSize()
+    setColors(colors.white, colors.black)
     term.clear()
-    term.setCursorPos(1, 1)
-    term.write(("AE2 Raw Materials"):sub(1, width))
+    writeCentered(1, "AE2 RAW MATERIALS", colors.cyan)
+
     if errorMessage then
         if height > 1 then
-            term.setCursorPos(1, 2)
-            term.write(errorMessage:sub(1, width))
+            writeCentered(2, "NETWORK STATUS", colors.lightBlue)
         end
+        if height > 2 then
+            writeLine(3, errorMessage, colors.red)
+        elseif height > 1 then
+            writeLine(2, errorMessage, colors.red)
+        end
+        setColors(colors.white)
         return
     end
 
-    local visible = math.max(0, height - 1)
+    if height > 1 then
+        setColors(colors.white, colors.gray)
+        term.setCursorPos(1, 2)
+        term.write(string.rep(" ", width))
+        term.setCursorPos(2, 2)
+        term.write("MATERIAL")
+        local heading = "IN STOCK"
+        term.setCursorPos(math.max(1, width - #heading + 1), 2)
+        term.write(heading:sub(1, width))
+        setColors(colors.white)
+    end
+
+    local visible = math.max(0, height - 3)
     offset = math.max(0, math.min(offset, #materials - visible))
     for row = 1, math.min(visible, #materials) do
         local i = row + offset
-        term.setCursorPos(1, row + 1)
-        term.write((materials[i][1] .. " - " .. formatAmount(totals[i])):sub(1, width))
+        local y = row + 2
+        local amount = formatAmount(totals[i])
+        local amountX = math.max(1, width - #amount + 1)
+        local nameWidth = math.max(0, amountX - 2)
+
+        setColors(colors.white)
+        term.setCursorPos(2, y)
+        term.write(materials[i][1]:sub(1, nameWidth))
+        setColors(colors.lime)
+        term.setCursorPos(amountX, y)
+        term.write(amount:sub(1, width - amountX + 1))
+        setColors(colors.white)
+    end
+
+    if height > 2 then
+        local first = visible > 0 and offset + 1 or 0
+        local last = math.min(#materials, offset + visible)
+        local controls = monitor and "UP/DOWN - TAP TOP/BOTTOM" or "UP/DOWN TO SCROLL"
+        local footer = string.format(
+            "%02d-%02d / %02d   %s",
+            first,
+            last,
+            #materials,
+            controls
+        )
+        writeCentered(height, footer, colors.lightGray)
     end
 end
 
@@ -124,7 +195,7 @@ while true do
         draw()
     elseif event == "monitor_touch" and value == monitorSide then
         local _, height = term.getSize()
-        local step = math.max(1, math.floor((height - 1) / 2))
+        local step = math.max(1, height - 3)
         offset = offset + (y <= height / 2 and -step or step)
         draw()
     elseif event == "term_resize" then
